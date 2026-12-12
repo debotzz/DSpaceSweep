@@ -91,17 +91,3 @@ Windows dapat melindungi folder penting seperti *Documents*, *Pictures*, dan *De
 | [**winres**](https://crates.io/crates/winres) | Embed ikon & metadata `.exe` |
 
 ---
-
-## 🔨 Build dari Source
-
-**Prasyarat:** [Rust toolchain](https://rustup.rs) (stable)
-
-```bash
-# Jalankan untuk pengembangan
-cargo run
-
-# Build release (optimized)
-cargo build --release
-
-# Hasil binary:
-# target/release/dspacesweep.exe
