@@ -5,6 +5,7 @@ use eframe::egui::{
 };
 use eframe::egui::text::{LayoutJob, TextWrapping};
 use eframe::egui::Margin;
+use eframe::egui::ThemePreference;
 use rfd::FileDialog;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -16,28 +17,135 @@ use walkdir::WalkDir;
 const APP_NAME: &str = "DSpaceSweep";
 const APP_VERSION: &str = "1.1.0";
 const APP_AUTHOR: &str = "Developed by DEBOTZ";
-const GITHUB_RELEASES_URL: &str = "https://github.com/USERNAME_KAMU/REPO_KAMU/releases";
+const GITHUB_RELEASES_URL: &str = "https://github.com/debotzz/DSpaceSweep/releases";
 
 // ============ WARNA ============
 mod theme {
     use eframe::egui::Color32;
+    use std::sync::atomic::{AtomicBool, Ordering};
 
-    pub const BG_APP: Color32 = Color32::from_rgb(13, 15, 20);
-    pub const BG_PANEL: Color32 = Color32::from_rgb(18, 21, 28);
-    pub const BG_ELEVATED: Color32 = Color32::from_rgb(28, 33, 44);
-    pub const BG_ROW: Color32 = Color32::from_rgb(20, 23, 31);
-    pub const BG_ROW_ALT: Color32 = Color32::from_rgb(17, 20, 27);
-    pub const BG_HOVER: Color32 = Color32::from_rgb(31, 37, 50);
-    pub const BG_CHECKED: Color32 = Color32::from_rgb(26, 40, 66);
-    pub const BORDER: Color32 = Color32::from_rgb(38, 44, 58);
-    pub const BORDER_SUBTLE: Color32 = Color32::from_rgb(28, 33, 45);
-    pub const TEXT_PRIMARY: Color32 = Color32::from_rgb(232, 237, 245);
-    pub const TEXT_SECONDARY: Color32 = Color32::from_rgb(148, 163, 184);
-    pub const TEXT_MUTED: Color32 = Color32::from_rgb(110, 125, 148);
-    pub const ACCENT_HOVER: Color32 = Color32::from_rgb(96, 165, 250);
-    pub const ACCENT_SOFT: Color32 = Color32::from_rgb(30, 58, 116);
-    pub const WARN: Color32 = Color32::from_rgb(251, 191, 36);
-    pub const HUGE: Color32 = Color32::from_rgb(248, 113, 113);
+    static LIGHT: AtomicBool = AtomicBool::new(false);
+
+    pub fn set_light(light: bool) {
+        LIGHT.store(light, Ordering::Relaxed);
+    }
+
+    pub fn is_light() -> bool {
+        LIGHT.load(Ordering::Relaxed)
+    }
+
+    /// Terima warna versi gelap, kembalikan pasangannya sesuai tema aktif.
+    pub fn c(r: u8, g: u8, b: u8) -> Color32 {
+        if !is_light() {
+            return Color32::from_rgb(r, g, b);
+        }
+        let (r, g, b) = match (r, g, b) {
+            (13, 15, 20) => (243, 245, 249),
+            (15, 17, 23) => (243, 245, 249),
+            (17, 20, 27) => (248, 250, 252),
+            (18, 21, 28) => (255, 255, 255),
+            (20, 23, 31) => (255, 255, 255),
+            (23, 27, 36) => (255, 255, 255),
+            (24, 28, 38) => (255, 255, 255),
+            (28, 33, 44) => (232, 237, 244),
+            (30, 35, 48) => (237, 240, 245),
+            (30, 36, 48) => (241, 244, 248),
+            (36, 42, 56) => (232, 237, 244),
+            (44, 52, 70) => (226, 234, 247),
+            (31, 37, 50) => (236, 242, 252),
+            (26, 40, 66) => (219, 234, 254),
+            (30, 58, 116) => (191, 219, 254),
+            (38, 44, 58) => (214, 220, 230),
+            (33, 38, 50) => (214, 220, 230),
+            (28, 33, 45) => (228, 232, 240),
+            (30, 35, 46) => (228, 232, 240),
+            (62, 72, 92) => (186, 196, 212),
+            (232, 237, 245) => (23, 30, 44),
+            (148, 163, 184) => (71, 85, 105),
+            (110, 125, 148) => (100, 116, 139),
+            (96, 165, 250) => (29, 78, 216),
+            (147, 197, 253) => (29, 78, 216),
+            (251, 191, 36) => (180, 83, 9),
+            (248, 113, 113) => (185, 28, 28),
+            (74, 222, 128) => (21, 128, 61),
+            other => other,
+        };
+        Color32::from_rgb(r, g, b)
+    }
+
+    /// Teks paling tegas (judul): putih di tema gelap, hampir hitam di tema terang.
+    pub fn strong() -> Color32 {
+        if is_light() {
+            Color32::from_rgb(15, 23, 42)
+        } else {
+            Color32::WHITE
+        }
+    }
+
+    #[allow(non_snake_case)]
+    pub fn BG_APP() -> Color32 {
+        c(13, 15, 20)
+    }
+    #[allow(non_snake_case)]
+    pub fn BG_PANEL() -> Color32 {
+        c(18, 21, 28)
+    }
+    #[allow(non_snake_case)]
+    pub fn BG_ELEVATED() -> Color32 {
+        c(28, 33, 44)
+    }
+    #[allow(non_snake_case)]
+    pub fn BG_ROW() -> Color32 {
+        c(20, 23, 31)
+    }
+    #[allow(non_snake_case)]
+    pub fn BG_ROW_ALT() -> Color32 {
+        c(17, 20, 27)
+    }
+    #[allow(non_snake_case)]
+    pub fn BG_HOVER() -> Color32 {
+        c(31, 37, 50)
+    }
+    #[allow(non_snake_case)]
+    pub fn BG_CHECKED() -> Color32 {
+        c(26, 40, 66)
+    }
+    #[allow(non_snake_case)]
+    pub fn BORDER() -> Color32 {
+        c(38, 44, 58)
+    }
+    #[allow(non_snake_case)]
+    pub fn BORDER_SUBTLE() -> Color32 {
+        c(28, 33, 45)
+    }
+    #[allow(non_snake_case)]
+    pub fn TEXT_PRIMARY() -> Color32 {
+        c(232, 237, 245)
+    }
+    #[allow(non_snake_case)]
+    pub fn TEXT_SECONDARY() -> Color32 {
+        c(148, 163, 184)
+    }
+    #[allow(non_snake_case)]
+    pub fn TEXT_MUTED() -> Color32 {
+        c(110, 125, 148)
+    }
+    #[allow(non_snake_case)]
+    pub fn ACCENT_HOVER() -> Color32 {
+        c(96, 165, 250)
+    }
+    #[allow(non_snake_case)]
+    pub fn ACCENT_SOFT() -> Color32 {
+        c(30, 58, 116)
+    }
+    #[allow(non_snake_case)]
+    pub fn WARN() -> Color32 {
+        c(251, 191, 36)
+    }
+    #[allow(non_snake_case)]
+    pub fn HUGE() -> Color32 {
+        c(248, 113, 113)
+    }
 }
 
 // ============ UKURAN TABEL ============
@@ -111,6 +219,8 @@ struct SpaceSweepApp {
     about_open: bool,
     update_open: bool,
     access_help_open: bool,
+    theme_open: bool,
+    theme_choice: ThemePreference,
 }
 
 impl Default for SpaceSweepApp {
@@ -133,39 +243,46 @@ impl Default for SpaceSweepApp {
             about_open: false,
             update_open: false,
             access_help_open: false,
+            theme_open: false,
+            theme_choice: load_theme(),
         }
     }
 }
 
 impl SpaceSweepApp {
     fn apply_pro_theme(&self, ctx: &egui::Context) {
-        let mut visuals = egui::Visuals::dark();
-        visuals.panel_fill = Color32::from_rgb(15, 17, 23);
-        visuals.window_fill = Color32::from_rgb(20, 23, 31);
-        visuals.extreme_bg_color = Color32::from_rgb(24, 28, 38);
-        visuals.faint_bg_color = Color32::from_rgb(30, 35, 48);
-        visuals.selection.bg_fill = Color32::from_rgb(59, 130, 246);
+        let mut visuals = if theme::is_light() {
+            egui::Visuals::light()
+        } else {
+            egui::Visuals::dark()
+        };
+        visuals.panel_fill = theme::c(15, 17, 23);
+        visuals.window_fill = theme::c(20, 23, 31);
+        visuals.extreme_bg_color = theme::c(24, 28, 38);
+        visuals.faint_bg_color = theme::c(30, 35, 48);
+        visuals.selection.bg_fill = theme::c(59, 130, 246);
         visuals.selection.stroke = egui::Stroke::new(1.5_f32, Color32::WHITE);
 
         visuals.widgets.noninteractive.rounding = egui::Rounding::same(8.0);
-        visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(23, 27, 36);
+        visuals.widgets.noninteractive.bg_fill = theme::c(23, 27, 36);
         visuals.widgets.noninteractive.bg_stroke =
-            egui::Stroke::new(1.0_f32, Color32::from_rgb(38, 44, 58));
+            egui::Stroke::new(1.0_f32, theme::c(38, 44, 58));
 
         visuals.widgets.inactive.rounding = egui::Rounding::same(6.0);
-        visuals.widgets.inactive.bg_fill = Color32::from_rgb(30, 36, 48);
+        visuals.widgets.inactive.bg_fill = theme::c(30, 36, 48);
         visuals.widgets.inactive.bg_stroke =
-            egui::Stroke::new(1.0_f32, Color32::from_rgb(62, 72, 92));
+            egui::Stroke::new(1.0_f32, theme::c(62, 72, 92));
 
         visuals.widgets.hovered.rounding = egui::Rounding::same(6.0);
-        visuals.widgets.hovered.bg_fill = Color32::from_rgb(44, 52, 70);
+        visuals.widgets.hovered.bg_fill = theme::c(44, 52, 70);
         visuals.widgets.hovered.bg_stroke =
-            egui::Stroke::new(1.5_f32, Color32::from_rgb(96, 165, 250));
+            egui::Stroke::new(1.5_f32, theme::c(96, 165, 250));
 
         visuals.widgets.active.rounding = egui::Rounding::same(6.0);
-        visuals.widgets.active.bg_fill = Color32::from_rgb(59, 130, 246);
+        visuals.widgets.active.bg_fill = theme::c(59, 130, 246);
         visuals.widgets.active.bg_stroke = egui::Stroke::new(1.5_f32, Color32::WHITE);
 
+        visuals.widgets.active.fg_stroke.color = Color32::WHITE;
         ctx.set_visuals(visuals);
 
         let mut style = (*ctx.style()).clone();
@@ -371,7 +488,7 @@ impl SpaceSweepApp {
             Vec2::new(ui.available_width(), table::HEADER_H),
             egui::Sense::hover(),
         );
-        ui.painter().rect_filled(header, Rounding::same(6.0), theme::BG_ELEVATED);
+        ui.painter().rect_filled(header, Rounding::same(6.0), theme::BG_ELEVATED());
         // Kurangi lebar scrollbar agar sejajar dengan baris
         let mut usable = header;
         usable.max.x -= scrollbar_w;
@@ -399,14 +516,14 @@ impl SpaceSweepApp {
         ];
         for (rect, title, sort, align) in headers {
             let mut label = title.to_string();
-            let mut color = theme::TEXT_SECONDARY;
+            let mut color = theme::TEXT_SECONDARY();
             if let Some(col) = sort {
                 label.push_str(self.sort_indicator(col));
                 let resp = ui
                     .interact(rect, egui::Id::new(("header", title)), egui::Sense::click())
                     .on_hover_cursor(CursorIcon::PointingHand);
                 if resp.hovered() || self.sort_col == col {
-                    color = theme::TEXT_PRIMARY;
+                    color = theme::TEXT_PRIMARY();
                 }
                 if resp.clicked() {
                     self.toggle_sort(col);
@@ -429,7 +546,7 @@ impl SpaceSweepApp {
             };
             ui.add_space(48.0);
             ui.vertical_centered(|ui| {
-                ui.label(RichText::new(message).size(13.0).color(theme::TEXT_MUTED));
+                ui.label(RichText::new(message).size(13.0).color(theme::TEXT_MUTED()));
             });
             return;
         }
@@ -457,21 +574,21 @@ impl SpaceSweepApp {
                     );
 
                     let bg = if focused.contains(&item.path) {
-                        theme::ACCENT_SOFT
+                        theme::ACCENT_SOFT()
                     } else if is_checked {
-                        theme::BG_CHECKED
+                        theme::BG_CHECKED()
                     } else if resp.hovered() {
-                        theme::BG_HOVER
+                        theme::BG_HOVER()
                     } else if idx % 2 == 0 {
-                        theme::BG_ROW
+                        theme::BG_ROW()
                     } else {
-                        theme::BG_ROW_ALT
+                        theme::BG_ROW_ALT()
                     };
                     ui.painter().rect_filled(rect, Rounding::ZERO, bg);
                     ui.painter().hline(
                         rect.x_range(),
                         rect.bottom() - 0.5,
-                        Stroke::new(1.0_f32, theme::BORDER_SUBTLE),
+                        Stroke::new(1.0_f32, theme::BORDER_SUBTLE()),
                     );
 
                     if resp.clicked() {
@@ -505,16 +622,16 @@ impl SpaceSweepApp {
                     }
 
                     let size_color = if item.size_bytes >= 1024 * 1024 * 1024 {
-                        theme::HUGE
+                        theme::HUGE()
                     } else if item.size_bytes >= 100 * 1024 * 1024 {
-                        theme::WARN
+                        theme::WARN()
                     } else {
-                        theme::TEXT_PRIMARY
+                        theme::TEXT_PRIMARY()
                     };
-                    paint_text(ui, c.name, &item.name, 13.0, theme::TEXT_PRIMARY, Align::Min);
-                    paint_text(ui, c.kind, item.kind.label(), 12.0, theme::TEXT_SECONDARY, Align::Min);
+                    paint_text(ui, c.name, &item.name, 13.0, theme::TEXT_PRIMARY(), Align::Min);
+                    paint_text(ui, c.kind, item.kind.label(), 12.0, theme::TEXT_SECONDARY(), Align::Min);
                     paint_text(ui, c.size, &format_bytes(item.size_bytes), 12.5, size_color, Align::Max);
-                    paint_text(ui, c.path, &path_text, 11.5, theme::TEXT_MUTED, Align::Min);
+                    paint_text(ui, c.path, &path_text, 11.5, theme::TEXT_MUTED(), Align::Min);
                 }
             });
 
@@ -761,13 +878,13 @@ fn format_bytes(bytes: u64) -> String {
 
 fn stat_card(ui: &mut egui::Ui, title: &str, value: String, accent: Color32) {
     egui::Frame::none()
-        .fill(theme::BG_PANEL)
-        .stroke(Stroke::new(1.0_f32, theme::BORDER))
+        .fill(theme::BG_PANEL())
+        .stroke(Stroke::new(1.0_f32, theme::BORDER()))
         .rounding(Rounding::same(8.0))
         .inner_margin(Margin::symmetric(16.0, 12.0))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.label(RichText::new(title).size(10.5).strong().color(theme::TEXT_MUTED));
+            ui.label(RichText::new(title).size(10.5).strong().color(theme::TEXT_MUTED()));
             ui.add_space(2.0);
             ui.label(RichText::new(value).size(20.0).strong().color(accent));
         });
@@ -831,6 +948,35 @@ fn cell_checkbox(ui: &mut egui::Ui, cell: Rect, value: &mut bool) -> bool {
     child.add(egui::Checkbox::without_text(value)).changed()
 }
 
+/// Pilihan tema disimpan di %APPDATA%\DSpaceSweep\theme.txt
+fn theme_file() -> Option<PathBuf> {
+    let base = std::env::var_os("APPDATA")?;
+    Some(PathBuf::from(base).join("DSpaceSweep").join("theme.txt"))
+}
+
+fn load_theme() -> ThemePreference {
+    let saved = theme_file().and_then(|p| std::fs::read_to_string(p).ok());
+    match saved.as_deref().map(str::trim) {
+        Some("dark") => ThemePreference::Dark,
+        Some("light") => ThemePreference::Light,
+        _ => ThemePreference::System,
+    }
+}
+
+fn save_theme(choice: ThemePreference) {
+    let Some(path) = theme_file() else { return };
+    let value = match choice {
+        ThemePreference::Dark => "dark",
+        ThemePreference::Light => "light",
+        ThemePreference::System => "system",
+    };
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    // Jika gagal disimpan, tema tetap berlaku sampai aplikasi ditutup
+    let _ = std::fs::write(path, value);
+}
+
 fn load_app_icon() -> Option<egui::IconData> {
     let icon_bytes = include_bytes!("../SpaceSweep.ico");
     let img = image::load_from_memory(icon_bytes).ok()?.into_rgba8();
@@ -844,6 +990,9 @@ fn load_app_icon() -> Option<egui::IconData> {
 
 impl eframe::App for SpaceSweepApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // "System" mengikuti tema Windows, termasuk saat diubah ketika aplikasi terbuka
+        ctx.set_theme(self.theme_choice);
+        theme::set_light(ctx.theme() == egui::Theme::Light);
         self.apply_pro_theme(ctx);
         let ctrl_pressed = ctx.input(|i| i.modifiers.ctrl || i.modifiers.command);
 
@@ -863,8 +1012,8 @@ impl eframe::App for SpaceSweepApp {
         egui::TopBottomPanel::top("nav_bar")
             .frame(
                 egui::Frame::none()
-                    .fill(theme::BG_APP)
-                    .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(28, 33, 45)))
+                    .fill(theme::BG_APP())
+                    .stroke(egui::Stroke::new(1.0_f32, theme::c(28, 33, 45)))
                     .inner_margin(egui::Margin::symmetric(12.0, 6.0)),
             )
             .show(ctx, |ui| {
@@ -876,6 +1025,10 @@ impl eframe::App for SpaceSweepApp {
                         }
                         if ui.button("Restart").clicked() {
                             self.restart_table_state();
+                            ui.close_menu();
+                        }
+                        if ui.button("Tema...").clicked() {
+                            self.theme_open = true;
                             ui.close_menu();
                         }
                         ui.separator();
@@ -902,8 +1055,8 @@ impl eframe::App for SpaceSweepApp {
         egui::TopBottomPanel::top("top_header")
             .frame(
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(20, 23, 31))
-                    .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(33, 38, 50)))
+                    .fill(theme::c(20, 23, 31))
+                    .stroke(egui::Stroke::new(1.0_f32, theme::c(33, 38, 50)))
                     .inner_margin(14.0),
             )
             .show(ctx, |ui| {
@@ -912,13 +1065,13 @@ impl eframe::App for SpaceSweepApp {
                         RichText::new(APP_NAME)
                             .size(18.0)
                             .strong()
-                            .color(Color32::WHITE),
+                            .color(theme::strong()),
                     );
                     ui.label(
                         RichText::new(format!("v{APP_VERSION}"))
                             .size(11.0)
                             .strong()
-                            .color(Color32::from_rgb(96, 165, 250)),
+                            .color(theme::c(96, 165, 250)),
                     );
 
                     if self.is_scanning {
@@ -927,7 +1080,7 @@ impl eframe::App for SpaceSweepApp {
                         ui.label(
                             RichText::new("Memindai...")
                                 .size(12.0)
-                                .color(Color32::from_rgb(96, 165, 250)),
+                                .color(theme::c(96, 165, 250)),
                         );
                     }
                 });
@@ -944,8 +1097,8 @@ impl eframe::App for SpaceSweepApp {
 
                     if ui
                         .add(
-                            egui::Button::new(RichText::new("Pilih Folder").color(Color32::WHITE))
-                                .fill(Color32::from_rgb(36, 42, 56)),
+                            egui::Button::new(RichText::new("Pilih Folder").color(theme::strong()))
+                                .fill(theme::c(36, 42, 56)),
                         )
                         .clicked()
                     {
@@ -961,7 +1114,7 @@ impl eframe::App for SpaceSweepApp {
                         .strong()
                         .color(Color32::WHITE),
                     )
-                    .fill(Color32::from_rgb(37, 99, 235));
+                    .fill(theme::c(37, 99, 235));
 
                     if ui.add_enabled(!self.is_scanning, scan_btn).clicked() {
                         self.start_scan(ctx);
@@ -973,8 +1126,8 @@ impl eframe::App for SpaceSweepApp {
         egui::TopBottomPanel::top("filter_bar")
             .frame(
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(17, 20, 27))
-                    .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(30, 35, 46)))
+                    .fill(theme::c(17, 20, 27))
+                    .stroke(egui::Stroke::new(1.0_f32, theme::c(30, 35, 46)))
                     .inner_margin(egui::Margin::symmetric(14.0, 10.0)),
             )
             .show(ctx, |ui| {
@@ -982,7 +1135,7 @@ impl eframe::App for SpaceSweepApp {
                     ui.label(
                         RichText::new("Tipe:")
                             .size(12.0)
-                            .color(Color32::from_rgb(148, 163, 184)),
+                            .color(theme::c(148, 163, 184)),
                     );
                     ui.selectable_value(&mut self.filter_kind, FilterKind::All, "Semua");
                     ui.selectable_value(&mut self.filter_kind, FilterKind::OnlyFolder, "Folder");
@@ -993,7 +1146,7 @@ impl eframe::App for SpaceSweepApp {
                     ui.label(
                         RichText::new("Min (MB):")
                             .size(12.0)
-                            .color(Color32::from_rgb(148, 163, 184)),
+                            .color(theme::c(148, 163, 184)),
                     );
                     ui.add(
                         egui::TextEdit::singleline(&mut self.min_mb_input).desired_width(58.0),
@@ -1004,7 +1157,7 @@ impl eframe::App for SpaceSweepApp {
                     ui.label(
                         RichText::new("Ext:")
                             .size(12.0)
-                            .color(Color32::from_rgb(148, 163, 184)),
+                            .color(theme::c(148, 163, 184)),
                     );
                     ui.add(
                         egui::TextEdit::singleline(&mut self.ext_filter_input)
@@ -1029,7 +1182,7 @@ impl eframe::App for SpaceSweepApp {
                     ui.label(
                         RichText::new("Cari:")
                             .size(12.0)
-                            .color(Color32::from_rgb(148, 163, 184)),
+                            .color(theme::c(148, 163, 184)),
                     );
                     ui.add(
                         egui::TextEdit::singleline(&mut self.search_query)
@@ -1043,8 +1196,8 @@ impl eframe::App for SpaceSweepApp {
         egui::TopBottomPanel::bottom("bottom_bar")
             .frame(
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(20, 23, 31))
-                    .stroke(egui::Stroke::new(1.0_f32, Color32::from_rgb(33, 38, 50)))
+                    .fill(theme::c(20, 23, 31))
+                    .stroke(egui::Stroke::new(1.0_f32, theme::c(33, 38, 50)))
                     .inner_margin(egui::Margin::symmetric(14.0, 10.0)),
             )
             .show(ctx, |ui| {
@@ -1052,7 +1205,7 @@ impl eframe::App for SpaceSweepApp {
                     ui.label(
                         RichText::new(&self.status_text)
                             .size(12.0)
-                            .color(Color32::from_rgb(148, 163, 184)),
+                            .color(theme::c(148, 163, 184)),
                     );
 
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -1066,7 +1219,7 @@ impl eframe::App for SpaceSweepApp {
                                 .color(Color32::WHITE),
                         )
                         .fill(if has_checked {
-                            Color32::from_rgb(220, 38, 38)
+                            theme::c(220, 38, 38)
                         } else {
                             Color32::from_rgb(55, 65, 81)
                         });
@@ -1097,17 +1250,17 @@ impl eframe::App for SpaceSweepApp {
                 .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
                 .show(ctx, |ui| {
                     ui.set_min_width(350.0);
-                    ui.label(RichText::new(APP_NAME).size(16.0).strong().color(Color32::WHITE));
+                    ui.label(RichText::new(APP_NAME).size(16.0).strong().color(theme::strong()));
                     ui.label(
                         RichText::new(format!("Versi {APP_VERSION}"))
                             .size(12.0)
-                            .color(Color32::from_rgb(96, 165, 250)),
+                            .color(theme::c(96, 165, 250)),
                     );
                     ui.label(
                         RichText::new(APP_AUTHOR)
                             .size(12.0)
                             .strong()
-                            .color(Color32::from_rgb(74, 222, 128)),
+                            .color(theme::c(74, 222, 128)),
                     );
                     ui.add_space(8.0);
                     ui.label(
@@ -1128,19 +1281,19 @@ impl eframe::App for SpaceSweepApp {
                 .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
                 .show(ctx, |ui| {
                     ui.set_min_width(380.0);
-                    ui.label(RichText::new(APP_NAME).size(15.0).strong().color(Color32::WHITE));
+                    ui.label(RichText::new(APP_NAME).size(15.0).strong().color(theme::strong()));
                     ui.label(format!("Versi saat ini: v{APP_VERSION}"));
                     ui.label(
                         RichText::new(APP_AUTHOR)
                             .size(11.5)
-                            .color(Color32::from_rgb(148, 163, 184)),
+                            .color(theme::c(148, 163, 184)),
                     );
                     ui.add_space(8.0);
                     ui.label("Halaman GitHub Release:");
                     ui.label(
                         RichText::new(GITHUB_RELEASES_URL)
                             .font(FontId::monospace(11.5))
-                            .color(Color32::from_rgb(147, 197, 253)),
+                            .color(theme::c(147, 197, 253)),
                     );
                     ui.add_space(12.0);
                     ui.horizontal(|ui| {
@@ -1151,6 +1304,29 @@ impl eframe::App for SpaceSweepApp {
                             self.update_open = false;
                         }
                     });
+                });
+        }
+
+        // --- Pop-up Tema ---
+        if self.theme_open {
+            egui::Window::new("Pilih Tema")
+                .collapsible(false)
+                .resizable(false)
+                .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
+                .show(ctx, |ui| {
+                    ui.set_min_width(280.0);
+                    let before = self.theme_choice;
+                    ui.radio_value(&mut self.theme_choice, ThemePreference::System, "Ikuti Windows (default)");
+                    ui.radio_value(&mut self.theme_choice, ThemePreference::Dark, "Gelap");
+                    ui.radio_value(&mut self.theme_choice, ThemePreference::Light, "Terang");
+                    if self.theme_choice != before {
+                        save_theme(self.theme_choice);
+                        ctx.request_repaint();
+                    }
+                    ui.add_space(12.0);
+                    if ui.button("Tutup").clicked() {
+                        self.theme_open = false;
+                    }
                 });
         }
 
@@ -1173,12 +1349,12 @@ impl eframe::App for SpaceSweepApp {
                         .map(|p| p.display().to_string())
                         .unwrap_or_default();
                     ui.add_space(8.0);
-                    ui.label(RichText::new(&exe).monospace().color(theme::TEXT_SECONDARY));
+                    ui.label(RichText::new(&exe).monospace().color(theme::TEXT_SECONDARY()));
                     ui.add_space(10.0);
                     ui.label(
                         RichText::new("Jika fitur itu tidak aktif, tutup program yang membuka file atau cek antivirus lain.")
                             .size(11.5)
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::TEXT_MUTED()),
                     );
                     ui.add_space(12.0);
                     ui.horizontal(|ui| {
@@ -1212,7 +1388,7 @@ impl eframe::App for SpaceSweepApp {
                         let yes_btn = egui::Button::new(
                             RichText::new("Ya, Kirim").strong().color(Color32::WHITE),
                         )
-                        .fill(Color32::from_rgb(220, 38, 38));
+                        .fill(theme::c(220, 38, 38));
                         if ui.add(yes_btn).clicked() {
                             self.confirm_delete_open = false;
                             self.move_checked_to_trash();
@@ -1228,19 +1404,19 @@ impl eframe::App for SpaceSweepApp {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::none()
-                    .fill(theme::BG_APP)
+                    .fill(theme::BG_APP())
                     .inner_margin(14.0),
             )
             .show(ctx, |ui| {
                 // Kartu ringkasan (lebar sama rata)
                 ui.columns(3, |cols| {
-                    stat_card(&mut cols[0], "ITEM TAMPIL", visible_rows.len().to_string(), theme::TEXT_PRIMARY);
-                    stat_card(&mut cols[1], "TOTAL UKURAN TAMPIL", format_bytes(visible_bytes), theme::TEXT_PRIMARY);
+                    stat_card(&mut cols[0], "ITEM TAMPIL", visible_rows.len().to_string(), theme::TEXT_PRIMARY());
+                    stat_card(&mut cols[1], "TOTAL UKURAN TAMPIL", format_bytes(visible_bytes), theme::TEXT_PRIMARY());
                     stat_card(
                         &mut cols[2],
                         "TERPILIH",
                         format!("{} item  ·  {}", self.checked_paths.len(), format_bytes(checked_bytes)),
-                        theme::ACCENT_HOVER,
+                        theme::ACCENT_HOVER(),
                     );
                 });
                 ui.add_space(8.0);
@@ -1249,7 +1425,7 @@ impl eframe::App for SpaceSweepApp {
                     ui.label(
                         RichText::new("Klik judul kolom untuk mengurutkan. Ctrl+klik untuk memilih beberapa baris.")
                             .size(11.5)
-                            .color(theme::TEXT_MUTED),
+                            .color(theme::TEXT_MUTED()),
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if !self.checked_paths.is_empty() && ui.button("Batal Pilih").clicked() {
