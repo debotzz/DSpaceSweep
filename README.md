@@ -56,7 +56,7 @@ Cocok untuk:
 
 ## 📥 Unduh dan Jalankan
 
-1. Buka halaman **[Releases](../../releases)** dan unduh `dspacesweep.exe`.
+1. Buka halaman **[Releases](../../releases)** dan unduh `DSpaceSweep-1.1.0.exe`.
 2. Klik dua kali file tersebut, lalu setujui permintaan izin administrator (UAC).
 3. Klik **📂 Pilih Folder**, tentukan target, lalu klik **▶ Mulai Scan**.
 
@@ -74,7 +74,7 @@ Windows dapat melindungi folder penting seperti *Documents*, *Pictures*, dan *De
 1. Buka **Windows Security** → **Virus & threat protection**
 2. Klik **Manage ransomware protection**
 3. Pada bagian **Controlled folder access**, klik **Allow an app through Controlled folder access**
-4. Tambahkan `dspacesweep.exe`
+4. Tambahkan `DSpaceSweep-1.1.0.exe`
 
 ---
 
