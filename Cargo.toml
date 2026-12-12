@@ -1,0 +1,15 @@
+[package]
+name = "DSpaceSweep"
+version = "1.1.0"
+edition = "2021"
+
+[dependencies]
+eframe = "0.29"
+egui = "0.29"
+image = { version = "0.25", default-features = false, features = ["ico", "png"] }
+rfd = "0.15"
+trash = "5.1"
+walkdir = "2.5"
+
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
