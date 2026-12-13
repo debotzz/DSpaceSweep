@@ -17,18 +17,6 @@
 
 ---
 
-## 📖 Daftar Isi
-
-- [Tentang](#-tentang)
-- [Fitur](#-fitur)
-- [Unduh dan Jalankan](#-unduh-dan-jalankan)
-- [Troubleshooting](#-troubleshooting)
-- [Teknologi](#-teknologi)
-- [Build dari Source](#-build-dari-source)
-- [Peringatan](#-peringatan)
-
----
-
 ## ✨ Tentang
 
 **DSpaceSweep** adalah aplikasi desktop ringan untuk memindai ukuran folder dan file di disk Anda. Hasil pemindaian diurutkan dari yang terbesar, bisa disaring berdasarkan tipe, ukuran, ekstensi, atau kata kunci — lalu item yang tidak diperlukan dapat dikirim ke **Recycle Bin** dengan aman.
